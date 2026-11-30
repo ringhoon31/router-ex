@@ -1,12 +1,8 @@
 import React from 'react'
-import { Link } from 'react-router-dom'
 
 const NotFound = () => {
   return (
-    <div>
-       <h2>페이지 찾을 수 없습니다.</h2>
-        <Link to={'/'}>홈으로 가기</Link>
-    </div>
+    <div>NotFound</div>
   )
 }
 
