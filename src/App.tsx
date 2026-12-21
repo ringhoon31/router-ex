@@ -7,10 +7,23 @@ import NotFound from './pages/NotFound'
 import DetailPage from './pages/DetailPage'
 import CartPage from './pages/CartPage'
 import Layout from './components/Layout'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { CartItem, Menu } from './type'
+
+const CART_KEY="cafe-cart"
+
+function loadCart():CartItem[]{
+  const saved = localStorage.getItem(CART_KEY)
+  if(saved==null) return []
+  return JSON.parse(saved)
+}
+
 function App() {
-  const [cart, setCart] = useState<CartItem[]>([])
+  const [cart, setCart] = useState<CartItem[]>(loadCart)
+
+  useEffect(()=>{
+    localStorage.setItem(CART_KEY,JSON.stringify(cart))
+  },[cart])
 
   const addToCart = (menu: Menu, count: number) => {
     const found = cart.find((item) => item.id == menu.id)
@@ -30,12 +43,12 @@ function App() {
   const changeCount = (id: number, delta: 1 | -1) => {
     setCart(
       cart.map((item) => item.id == id ? { ...item, count: item.count + delta } : item)
-        .filter((item) => item.count > 0)
+      .filter((item)=>item.count>0)
     )
   }
 
-  const removeFromCart = (id: number) => {
-    setCart(cart.filter((item) => item.id != id))
+  const removeFromCart=(id:number)=>{
+    setCart(cart.filter((item)=>item.id !=id))
   }
 
   const clearCart = () => {
@@ -53,11 +66,11 @@ function App() {
 
           <Route path='/' element={<MenuPage />} />
           <Route path='/menu/:id' element={<DetailPage onAdd={addToCart} />} />
-          <Route path='/cart' element={<CartPage
-            cart={cart}
-            onChangeCount={changeCount}
-            onRemove={removeFromCart}
-            onClear={clearCart} />} />
+          <Route path='/cart' element={<CartPage 
+          cart={cart} 
+          onChangeCount={changeCount}
+          onRemove={removeFromCart}
+          onClear={clearCart} />} />
           <Route path='/done' element={<DonePage />} />
           <Route path='*' element={<NotFound />} />
           <Route path='/home' element={<Navigate to="/" replace />} />
